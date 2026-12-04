@@ -1,0 +1,2 @@
+wrote doorbell_gesture\model.h: model 'ptq2', int8 storage, 2-bit weights, layers 600 -> 64 -> 32 -> 6, 40,742 parameters
+now upload doorbell_gesture/doorbell_gesture.ino, then run run_on_board.py

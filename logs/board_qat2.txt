@@ -1,0 +1,28 @@
+board model: qat2 (int8, 2-bit weights), 41,048 bytes of weights and biases
+OK kernel=c
+  kernel c    : accuracy 0.767 on 120 held-out windows
+OK kernel=ansi
+  kernel ansi : accuracy 0.783 on 120 held-out windows
+OK kernel=simd
+  kernel simd : accuracy 0.783 on 120 held-out windows
+  ansi gives the same answer as c on 111/120 windows
+  simd gives the same answer as c on 111/120 windows
+  flash c     warm:    4412.9 us average (min 4398, max 4426)
+  flash c     cold:    4417.2 us average (min 4403, max 4433)
+  flash ansi  warm:    3252.6 us average (min 3238, max 3267)
+  flash ansi  cold:    3259.8 us average (min 3252, max 3268)
+  flash simd  warm:    2362.5 us average (min 2350, max 2373)
+  flash simd  cold:    2366.2 us average (min 2353, max 2378)
+  sram  c     warm:    3715.6 us average (min 3702, max 3731)
+  sram  c     cold:    3719.2 us average (min 3708, max 3734)
+  sram  ansi  warm:    2554.3 us average (min 2541, max 2569)
+  sram  ansi  cold:    2556.1 us average (min 2545, max 2567)
+  sram  simd  warm:     724.4 us average (min 714, max 736)
+  sram  simd  cold:     727.0 us average (min 719, max 739)
+  psram c     warm:    4213.1 us average (min 4199, max 4226)
+  psram c     cold:    4217.4 us average (min 4204, max 4228)
+  psram ansi  warm:    3048.1 us average (min 3037, max 3060)
+  psram ansi  cold:    3049.2 us average (min 3039, max 3056)
+  psram simd  warm:    1442.1 us average (min 1429, max 1452)
+  psram simd  cold:    1442.3 us average (min 1432, max 1451)
+saved results_qat2.json
