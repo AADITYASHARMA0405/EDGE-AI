@@ -82,7 +82,11 @@ class Board:
         out = []
         for i, w in enumerate(windows):
             w = np.asarray(w, dtype="<i2")
-            self.s.write(frame("D", i, w.tobytes()))
+            # Sent in small chunks: the S3's USB "Hardware CDC" port has a small receive buffer
+            # and dropped bytes when the whole 1213-byte frame arrived in one burst (team 19 fix).
+            fr = frame("D", i, w.tobytes())
+            for k in range(0, len(fr), 256):
+                self.s.write(fr[k:k + 256]); self.s.flush(); time.sleep(0.002)
             kind, seq, p = self._read_frame()
             if kind != "P" or seq != i: raise IOError(f"expected prediction {i}, got {kind} {seq}")
             us, cls, n = struct.unpack("<IBB", p[4:10])
