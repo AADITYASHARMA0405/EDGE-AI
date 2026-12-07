@@ -116,20 +116,26 @@ bullet("Float in SRAM with plain c (2.55 ms) beats int8 in SRAM with plain c (3.
        "so plain float maths is not slow. The int8 advantage only appears with simd (0.72 ms), and in smaller size.", "Surprise: ")
 
 h("5. Task 9: The verdict")
-rows = [["Model", "Bits", "Stored bytes", "Packed bytes", "Board accuracy", "Best time", "Best setup"]]
-packed = {"float": 162968, "ptq8": 40742, "ptq2": 10185, "qat2": 10185}
+rows = [["Model", "Bits", "Stored bytes", "If 2-bit packed", "Accuracy (c)", "Best setup", "Best time", "Accuracy at best setup"]]
+packed = {"float": 162968, "ptq8": 41048, "ptq2": 10568, "qat2": 10568}
 for n in NAMES:
     best = min((b for b in R[n]["bench"] if b["cold"] == 0), key=lambda b: b["avg_us"])
     rows.append([n, R[n]["info"]["weight_bits"], f"{R[n]['info']['model_bytes']:,}", f"{packed[n]:,}",
-                 f"{R[n]['accuracy']['c']:.3f}", ms(best["avg_us"]), f"{best['place']}+{best['kernel']}"])
+                 f"{R[n]['accuracy']['c']:.3f}", f"{best['place']}+{best['kernel']}", ms(best["avg_us"]),
+                 f"{R[n]['accuracy'][best['kernel']]:.3f}"])
 table(rows)
+p("For the 2-bit models accuracy depends on the kernel (ptq2 0.283 c / 0.242 simd, qat2 0.767 c / 0.783 simd), so "
+  "the last column gives the accuracy of the setup that is actually fastest. Packed 2-bit size = 40,640 weights at "
+  "2 bits (10,160 B) + 102 int32 biases (408 B) = 10,568 B, before scale/normalisation metadata. The notebook's table "
+  "prints 10,185 (it packs the biases at 2 bits too) and 40,742 for ptq8 (the real size is 41,048).",
+  lead="Notes: ")
 pic("verdict.png", 6.3)
 p("ptq8, weights in internal SRAM, kernel simd.", lead="We would ship: ")
-bullet("Same accuracy as float (0.933).")
+bullet("Same accuracy as float (0.933), and simd gives the same answers as c for ptq8 on 120/120 windows.")
 bullet("3.5x faster than the best float (0.72 ms vs 2.55 ms). A new window arrives every 2 seconds, so the chip is busy only "
        "0.04% of the time, which saves battery.")
 bullet("4x smaller (41 KB vs 163 KB), leaving plenty of SRAM for Wi-Fi, camera and other doorbell work.")
-bullet("qat2 could be 4x smaller again if packed, but 0.767 accuracy means about 1 visitor in 4 is misread. Not acceptable. "
+bullet("qat2 could be about 3.9x smaller again if packed (10,568 B), but 0.767-0.783 accuracy means about 1 visitor in 4 or 5 is misread. Not acceptable. "
        "Size is not our problem: the board has 16 MB flash and 330 KB SRAM.")
 bullet("ptq2 (0.283) is close to guessing among 6 gestures. Never ship it.")
 
@@ -181,8 +187,8 @@ qa("Q11. Why no float in ESP-NN.", "ESP-NN's fully-connected kernels only take i
    "speed comes from packing 16 int8 values into one 128-bit SIMD register. Float32 values are 4 bytes each and use "
    "different hardware, so these kernels can't run them. The sketch refuses with 'ESP-NN only runs int8 layers', so for the float model "
    "run_on_board.py only measured kernel c.")
-qa("Q12. Packing 2-bit weights.", "Each 2-bit weight (-1, 0, +1) needs only 2 bits, so 4 weights fit in one byte: 41 KB "
-   "becomes about 10 KB. At inference time every byte must be unpacked with shifts and masks (or a 256-entry lookup "
+qa("Q12. Packing 2-bit weights.", "Each 2-bit weight (-1, 0, +1) needs only 2 bits, so 4 weights fit in one byte: the 40,640 "
+   "weights take 10,160 bytes, plus 408 bytes for the int32 biases = 10,568 bytes (vs 41,048 now). At inference time every byte must be unpacked with shifts and masks (or a 256-entry lookup "
    "table) back to int8 before multiplying. That costs extra instructions per weight, and the standard ESP-NN SIMD "
    "kernels can't use packed data directly. So smaller, but probably slower, unless a special kernel is written.")
 qa("Q13. What we ship.", "ptq8 in internal SRAM with the simd kernel: same accuracy as float (0.933), 0.72 ms per gesture "

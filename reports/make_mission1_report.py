@@ -122,7 +122,10 @@ bullet("Why the bias is int32: inside a layer we add up (integer weight x intege
        "in_scale x w_scale. To add the bias into the same sum, it must be in the same tiny units, which makes it a big number. "
        "Too big for int8, so it is int32, the same type as the sum.")
 
-h("TODO 3: int_forward(layers, Xq): integer-only inference", 2)
+h("TODO 3: int_forward(layers, Xq): integer maths with a float32 rescale", 2)
+p("The notebook calls this 'integer-only', but strictly the multiply-adds and bias are int32, while each hidden "
+  "layer is rescaled with one float32 multiply and the final scores are float32, exactly as on the chip.",
+  "Precise wording: ")
 code("acc = int32(A) @ int32(Wq).T + bq          # exact integer sum\n"
      "hidden: A = clip(floor(acc * M + 0.5), 0, 127)   M = in_scale*w_scale/next_in_scale (float32)\n"
      "last:   scores = acc * in_scale * w_scale")
