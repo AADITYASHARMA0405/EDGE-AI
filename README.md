@@ -5,16 +5,16 @@ Team of four · one ESP32-S3-DevKitC-1 N16R8 per team
 
 **Last date of submission: Sunday 13 December 2026, 11:59 PM.** How to submit is at the end of this file.
 
-> **Assignments 3 and 4 are combined into one experiment, to reduce your workload.** Instead of
+> **Assignments 3 and 4 are combined into one experiment, to reduce your workload and submit it.** Instead of
 > building two separate projects, you follow one model all the way: Assignment 3 is making it
 > small and putting it on the board (tasks 1 to 6), and Assignment 4 is finding out what the
 > hardware does to it (tasks 7 to 9). One notebook, one sketch, one submission, marked
 > against both assignments.
 
 Your team is building a smart doorbell with a motion sensor. Visitors don't press a button;
-they gesture at it. A 6-axis motion sensor (accelerometer and gyroscope, like an MPU6050),
-read 50 times a second, and a small neural network running **on the ESP32-S3**, with no
-cloud, must recognise six gestures:
+instead, they gesture at it. A 6-axis motion sensor (accelerometer and gyroscope, such as an MPU6050)
+is sampled 50 times per second, and a small neural network running **on the ESP32-S3**, with no
+cloud connection, must recognise six gestures:
 
 | gesture | means at the door |
 |---|---|
@@ -113,7 +113,7 @@ your report.
 8. **Faster maths.** For int8 models, three kernels: your plain loop (`c`), Espressif's
    ESP-NN in portable C (`ansi`), and ESP-NN using the S3's vector instructions (`simd`).
    Speed-up, and why the answers are not always identical.
-9. **The verdict.** One table and one plot: every version against size, speed and accuracy.
+9. **The verdict.** one table and one plot: every version against size, speed and accuracy.
    Which would you ship, with which placement and kernel, and why?
 
 You can also try the board by hand: `python board_link.py --port <PORT> send "PLACE psram"`,
